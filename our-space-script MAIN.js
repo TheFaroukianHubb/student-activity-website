@@ -294,8 +294,8 @@ document.querySelectorAll(".member-carousel").forEach((carousel) => {
         track.style.transform =
             `translateX(-${index * (cardWidth + gap)}px)`;
 
-        prev.disabled = index === 0;
-        next.disabled = index === maxIndex;
+            prev.disabled = maxIndex === 0;
+            next.disabled = maxIndex === 0;
     }
 
     function moveNext() {
