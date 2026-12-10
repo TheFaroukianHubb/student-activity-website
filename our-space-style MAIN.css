@@ -2415,3 +2415,418 @@ pointer-events: auto;
 .memory-form-status[data-state="error"] {
     color: #9b3434;
 }
+
+
+/* ATHLETE APPRECIATION */
+
+.athlete-section {
+    padding: 90px 7%;
+    background: #f8f5ed;
+    color: #17233d;
+}
+
+.athlete-heading {
+    text-align: center;
+    max-width: 650px;
+    margin: 0 auto 45px;
+}
+
+.section-eyebrow {
+    display: inline-block;
+    color: #a78624;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.athlete-heading h2 {
+    font-size: clamp(30px, 5vw, 46px);
+    margin: 0 0 14px;
+}
+
+.athlete-heading p {
+    color: #626777;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+.athlete-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px;
+    max-width: 1150px;
+    margin: auto;
+}
+
+.athlete-card {
+    background: #fffdf8;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(23, 35, 61, 0.1);
+    transition: transform 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+.athlete-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(23, 35, 61, 0.12);
+}
+
+.athlete-photo {
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+    background: #e8e3d7;
+}
+
+.athlete-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.athlete-info {
+    padding: 24px;
+}
+
+.athlete-sport {
+    display: inline-block;
+    color: #8a6b16;
+    background: #f5e8b8;
+    padding: 6px 11px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    margin-bottom: 12px;
+}
+
+.athlete-info h3 {
+    font-size: 23px;
+    margin: 0 0 12px;
+}
+
+.athlete-info p {
+    color: #646978;
+    font-size: 14px;
+    line-height: 1.75;
+    margin: 0;
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+    .athlete-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .athlete-photo {
+        height: 260px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 550px) {
+    .athlete-section {
+        padding: 60px 18px;
+    }
+
+    .athlete-heading {
+        margin-bottom: 30px;
+    }
+
+    .athlete-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .athlete-photo {
+        height: 320px;
+    }
+
+    .athlete-info {
+        padding: 20px;
+    }
+}
+
+
+/* MOBILE BREATHING ROOM */
+
+@media (max-width: 550px) {
+
+    .athlete-section {
+        padding: 76px 22px;
+    }
+
+    .athlete-heading {
+        margin-bottom: 42px;
+        padding: 0 5px;
+    }
+
+    .athlete-heading h2 {
+        line-height: 1.2;
+        margin-bottom: 18px;
+    }
+
+    .athlete-heading p {
+        line-height: 1.9;
+    }
+
+    .athlete-grid {
+        gap: 30px;
+    }
+
+    .athlete-card {
+        border-radius: 16px;
+    }
+
+    .athlete-photo {
+        height: 290px;
+    }
+
+    .athlete-info {
+        padding: 25px 23px 28px;
+    }
+
+    .athlete-info h3 {
+        line-height: 1.3;
+        margin-bottom: 15px;
+    }
+
+    .athlete-info p {
+        line-height: 1.9;
+    }
+}
+
+
+/* =================================
+   GLOBAL MOBILE SPACING — OUR SPACE
+   ================================= */
+
+@media (max-width: 700px) {
+
+    /* Overall page rhythm */
+    body {
+        line-height: 1.75;
+    }
+
+    /* Main sections */
+    .section-pad {
+        padding: 82px 6% !important;
+    }
+
+    .hero {
+        padding: 75px 6% 65px !important;
+        gap: 38px;
+    }
+
+    .closing {
+        padding: 85px 7% !important;
+    }
+
+    .suggestions-section {
+        padding: 80px 6% !important;
+    }
+
+    .athlete-section {
+        padding: 82px 6% !important;
+    }
+
+    /* Navigation */
+    .navbar {
+        padding: 16px 6% !important;
+        gap: 18px;
+    }
+
+    .navbar nav {
+        row-gap: 15px;
+        column-gap: 20px;
+    }
+
+    /* Section headings */
+    .section-heading {
+        margin-bottom: 42px;
+        gap: 20px;
+    }
+
+    .section-heading h2,
+    .intro h2,
+    .yearbook-copy h2,
+    .athlete-heading h2,
+    .suggestions-section h2 {
+        line-height: 1.18;
+        letter-spacing: -1.5px;
+    }
+
+    .eyebrow,
+    .section-eyebrow {
+        margin-bottom: 16px;
+    }
+
+    .section-description {
+        line-height: 1.8;
+    }
+
+    /* Introduction */
+    .intro {
+        gap: 32px;
+    }
+
+    .intro-copy p {
+        line-height: 1.9;
+        margin-bottom: 24px;
+    }
+
+    /* Team */
+    .team-group {
+        margin-top: 48px;
+    }
+
+    .team-group-title {
+        margin-bottom: 24px;
+    }
+
+    .team-grid,
+    .leaders-grid {
+        gap: 20px 14px;
+    }
+
+    .team-card {
+        padding: 13px;
+    }
+
+    .member-photo {
+        margin-bottom: 19px;
+    }
+
+    /* Gallery */
+    .gallery-grid {
+        gap: 18px;
+    }
+
+    .gallery-caption {
+        margin-top: 15px;
+        line-height: 1.6;
+    }
+
+    .gallery-content {
+        padding-top: 30px;
+    }
+
+    .gallery-filters {
+        gap: 12px;
+        margin-bottom: 32px;
+    }
+
+    /* Yearbook */
+    .yearbook {
+        gap: 48px;
+    }
+
+    .yearbook-copy > p:not(.eyebrow) {
+        line-height: 1.9;
+        margin-bottom: 25px;
+    }
+
+    /* Memory wall */
+    .memory-wall-content {
+        gap: 32px;
+        margin-top: 38px;
+    }
+
+    .memory-form {
+        padding: 25px 20px;
+    }
+
+    .memory-cards {
+        gap: 22px 14px;
+    }
+
+    /* Merchandise */
+    .product-grid {
+        gap: 26px;
+    }
+
+    .product-card {
+        padding: 16px;
+    }
+
+    .product-info {
+        padding: 22px 0;
+        gap: 12px;
+    }
+
+    .order-panel {
+        margin-top: 42px;
+        padding: 25px 20px;
+    }
+
+    #order-form {
+        gap: 24px;
+    }
+
+    /* Athlete appreciation */
+    .athlete-heading {
+        margin-bottom: 42px;
+    }
+
+    .athlete-grid {
+        gap: 32px;
+    }
+
+    .athlete-info {
+        padding: 25px;
+    }
+
+    .athlete-info p {
+        line-height: 1.9;
+    }
+
+    /* Suggestions */
+    .suggestions-intro {
+        margin-bottom: 38px;
+        line-height: 1.9;
+    }
+
+    .suggestions-container form {
+        gap: 18px;
+    }
+
+    /* Footer */
+    .footer {
+        padding: 35px 6%;
+        gap: 18px;
+    }
+}
+
+/* EXTRA SPACE ON VERY SMALL PHONES */
+
+@media (max-width: 400px) {
+
+    .section-pad {
+        padding: 72px 20px !important;
+    }
+
+    .hero {
+        padding: 65px 20px !important;
+    }
+
+    .team-grid,
+    .leaders-grid {
+        gap: 18px 12px;
+    }
+
+    .team-card {
+        padding: 10px;
+    }
+
+    .athlete-section,
+    .suggestions-section {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+}
