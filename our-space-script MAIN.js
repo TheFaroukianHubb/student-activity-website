@@ -361,55 +361,71 @@ document.querySelectorAll(".member-carousel").forEach((carousel) => {
 
 
 
-/* Memory Wall â€” public submissions are held for team approval in Supabase. */
+
+/* ==========================================
+   SUPABASE CONNECTION
+   MEMORY WALL + LIVE Q&A
+========================================== */
+
 (() => {
-    const SUPABASE_URL = "https://ymluiuaaayuaupyllymh.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Zou-9TG9OUE0al6xqQw6Sg_BuiHU8f_";
-    const MEMORY_ENDPOINT = `${SUPABASE_URL}/rest/v1/memory_messages`;
+    const SUPABASE_URL = "https://xidcxchkwurgnynjundh.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_psm7-hpl1NhYH-ICIPLsDg_3sYGrh0v";
 
-    const form = document.querySelector("#memory-form");
-    const nameInput = document.querySelector("#memory-name");
-    const messageInput = document.querySelector("#memory-message");
-    const colorInputs = document.querySelectorAll('input[name="color"]');
-    const submitButton = document.querySelector("#memory-submit");
-    const formStatus = document.querySelector("#memory-form-status");
-    const cardsContainer = document.querySelector("#memory-cards");
-
-    if (!form || !nameInput || !messageInput || !submitButton || !formStatus || !cardsContainer) {
-        return;
-    }
-
-    const requestHeaders = {
+    const headers = {
         "apikey": SUPABASE_PUBLISHABLE_KEY,
-        "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+        "Content-Type": "application/json"
     };
 
-    function showFormStatus(message, state = "") {
-        formStatus.textContent = message;
-        formStatus.dataset.state = state;
+    const memoryEndpoint = `${SUPABASE_URL}/rest/v1/memory_messages`;
+    const questionsEndpoint = `${SUPABASE_URL}/rest/v1/questions`;
+
+    // ======================================
+    // MEMORY WALL
+    // ======================================
+
+    const memoryForm = document.querySelector("#memory-form");
+    const memoryName = document.querySelector("#memory-name");
+    const memoryMessage = document.querySelector("#memory-message");
+    const memorySubmit = document.querySelector("#memory-submit");
+    const memoryStatus = document.querySelector("#memory-form-status");
+    const memoryCards = document.querySelector("#memory-cards");
+
+    function showMemoryStatus(message, state = "") {
+        if (!memoryStatus) return;
+        memoryStatus.textContent = message;
+        memoryStatus.dataset.state = state;
     }
 
     function renderMemories(memories) {
-        cardsContainer.replaceChildren();
+        if (!memoryCards) return;
+
+        memoryCards.replaceChildren();
 
         if (!memories.length) {
-            const emptyMessage = document.createElement("p");
-            emptyMessage.className = "memory-empty";
-            emptyMessage.textContent = "The wall is waiting for its first approved memories.";
-            cardsContainer.appendChild(emptyMessage);
+            const empty = document.createElement("p");
+            empty.className = "memory-empty";
+            empty.textContent = "The wall is waiting for its first approved memories.";
+            memoryCards.appendChild(empty);
             return;
         }
 
-        memories.forEach((memory) => {
+        const allowedColors = [
+            "yellow", "pink", "blue",
+            "green", "lavender", "peach"
+        ];
+
+        memories.forEach(memory => {
             const card = document.createElement("article");
             card.className = "memory-card";
-            const allowedColors = ["yellow", "pink", "blue", "green", "lavender", "peach"];
-            const color = allowedColors.includes(memory.color) ? memory.color : "yellow";
-            card.dataset.color = color;
 
-            // Small per-card variations create a casual, pinboard-like arrangement.
+            card.dataset.color = allowedColors.includes(memory.color)
+                ? memory.color
+                : "yellow";
+
             const rotation = (Math.random() * 7 - 3.5).toFixed(2);
             const offset = (Math.random() * 12 - 6).toFixed(1);
+
             card.style.setProperty("--note-rotation", `${rotation}deg`);
             card.style.setProperty("--note-offset", `${offset}px`);
 
@@ -418,87 +434,233 @@ document.querySelectorAll(".member-carousel").forEach((carousel) => {
 
             const author = document.createElement("p");
             author.className = "memory-card-author";
-           author.textContent = `\u2014 ${memory.name || "Anonymous"}`;
+            author.textContent = `— ${memory.name || "Anonymous"}`;
 
             card.append(message, author);
-            cardsContainer.appendChild(card);
+            memoryCards.appendChild(card);
         });
     }
 
     async function loadMemories() {
+        if (!memoryCards) return;
+
         try {
             const response = await fetch(
-                `${MEMORY_ENDPOINT}?select=id,name,message,color,created_at&order=created_at.desc`,
-                { headers: requestHeaders }
+                `${memoryEndpoint}?select=id,name,message,color,created_at&status=eq.approved&order=created_at.desc`,
+                { headers }
             );
 
-            if (!response.ok) {
-                throw new Error(`Request failed (${response.status})`);
-            }
+            if (!response.ok) throw new Error("Memory loading failed");
 
             const memories = await response.json();
-            renderMemories(Array.isArray(memories) ? memories : []);
+            renderMemories(memories);
+
         } catch (error) {
-            console.error("Could not load Memory Wall messages:", error);
-            cardsContainer.replaceChildren();
-            const errorMessage = document.createElement("p");
-            errorMessage.className = "memory-empty";
-            errorMessage.textContent = "The Memory Wall couldn't load right now. Please try again later.";
-            cardsContainer.appendChild(errorMessage);
+            console.error(error);
+            memoryCards.textContent =
+                "The Memory Wall couldn't load right now. Please try again later.";
         }
     }
 
-    form.addEventListener("submit", async (event) => {
+    memoryForm?.addEventListener("submit", async event => {
         event.preventDefault();
 
-        const name = nameInput.value.trim() || "Anonymous";
-        const message = messageInput.value.trim();
-        const selectedColor = form.querySelector('input[name="color"]:checked')?.value || "yellow";
-        const allowedColors = ["yellow", "pink", "blue", "green", "lavender", "peach"];
-        const color = allowedColors.includes(selectedColor) ? selectedColor : "yellow";
+        const name = memoryName.value.trim() || "Anonymous";
+        const message = memoryMessage.value.trim();
+
+        const selectedColor =
+            memoryForm.querySelector('input[name="color"]:checked')?.value || "yellow";
+
+        const allowedColors = [
+            "yellow", "pink", "blue",
+            "green", "lavender", "peach"
+        ];
+
+        const color = allowedColors.includes(selectedColor)
+            ? selectedColor
+            : "yellow";
 
         if (!message) {
-            showFormStatus("Please write a message before submitting.", "error");
-            messageInput.focus();
+            showMemoryStatus("Please write a message first.", "error");
             return;
         }
 
         if (name.length > 40 || message.length > 500) {
-            showFormStatus("Your name must be 40 characters or fewer, and your message 500 or fewer.", "error");
+            showMemoryStatus(
+                "Your name must be 40 characters or fewer, and your message 500 or fewer.",
+                "error"
+            );
             return;
         }
 
-        submitButton.disabled = true;
-        submitButton.textContent = "Sending...";
-        showFormStatus("");
+        memorySubmit.disabled = true;
+        memorySubmit.textContent = "Sending...";
 
         try {
-            const response = await fetch(MEMORY_ENDPOINT, {
+            const response = await fetch(memoryEndpoint, {
                 method: "POST",
                 headers: {
-                    ...requestHeaders,
-                    "Content-Type": "application/json",
+                    ...headers,
                     "Prefer": "return=minimal"
                 },
                 body: JSON.stringify({ name, message, color })
             });
 
             if (!response.ok) {
-                const details = await response.text();
-                console.error("Memory Wall submission failed:", response.status, details);
-                throw new Error(`Request failed (${response.status})`);
+                throw new Error(await response.text());
             }
 
-            form.reset();
-            showFormStatus("Thank you! Your memory has been sent for review and will appear after the team approves it.", "success");
+            memoryForm.reset();
+
+            showMemoryStatus(
+                "Thank you! Your memory has been sent for review. It will appear after approval.",
+                "success"
+            );
+
         } catch (error) {
-            console.error("Could not submit Memory Wall message:", error);
-            showFormStatus("We couldn't send your message. Please check your connection and try again.", "error");
+            console.error(error);
+            showMemoryStatus(
+                "We couldn't send your memory. Please try again.",
+                "error"
+            );
+
         } finally {
-            submitButton.disabled = false;
-            submitButton.textContent = "Send your memory";
+            memorySubmit.disabled = false;
+            memorySubmit.textContent = "Send your memory";
         }
     });
 
     loadMemories();
+
+
+    // ======================================
+    // QUESTIONS & ANSWERS
+    // ======================================
+
+    const questionForm = document.querySelector("#question-form");
+    const questionName = document.querySelector("#question-name");
+    const questionText = document.querySelector("#question-text");
+    const questionSubmit = document.querySelector("#question-submit");
+    const questionStatus = document.querySelector("#question-status");
+    const publicQuestionList = document.querySelector("#faq-public-list");
+
+    function showQuestionStatus(message, state = "") {
+        if (!questionStatus) return;
+        questionStatus.textContent = message;
+        questionStatus.dataset.state = state;
+    }
+
+    function renderQuestions(questions) {
+        if (!publicQuestionList) return;
+
+        publicQuestionList.replaceChildren();
+
+        if (!questions.length) {
+            const empty = document.createElement("p");
+            empty.className = "faq-empty";
+            empty.textContent =
+                "No published questions yet. Be the first to ask something!";
+            publicQuestionList.appendChild(empty);
+            return;
+        }
+
+        questions.forEach(item => {
+            const card = document.createElement("article");
+            card.className = "faq-public-item";
+
+            const question = document.createElement("h4");
+            question.textContent = item.question;
+
+            const answerArea = document.createElement("div");
+            answerArea.className = "faq-public-answer";
+
+            const answer = document.createElement("p");
+            answer.textContent = item.answer || "";
+
+            const author = document.createElement("p");
+            author.className = "faq-public-author";
+            author.textContent = `Asked by ${item.name || "Anonymous"}`;
+
+            answerArea.append(answer);
+            card.append(question, answerArea, author);
+            publicQuestionList.appendChild(card);
+        });
+    }
+
+    async function loadQuestions() {
+        if (!publicQuestionList) return;
+
+        try {
+            const response = await fetch(
+                `${questionsEndpoint}?select=id,name,question,answer,created_at&status=eq.published&order=created_at.desc`,
+                { headers }
+            );
+
+            if (!response.ok) throw new Error("Question loading failed");
+
+            const questions = await response.json();
+            renderQuestions(questions);
+
+        } catch (error) {
+            console.error(error);
+            publicQuestionList.textContent =
+                "Questions couldn't load right now. Please try again later.";
+        }
+    }
+
+    questionForm?.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const name = questionName.value.trim() || "Anonymous";
+        const question = questionText.value.trim();
+
+        if (!question) {
+            showQuestionStatus("Please write your question first.", "error");
+            return;
+        }
+
+        if (name.length > 40 || question.length > 1000) {
+            showQuestionStatus("Please check the length of your submission.", "error");
+            return;
+        }
+
+        questionSubmit.disabled = true;
+        questionSubmit.textContent = "Sending...";
+
+        try {
+            const response = await fetch(questionsEndpoint, {
+                method: "POST",
+                headers: {
+                    ...headers,
+                    "Prefer": "return=minimal"
+                },
+                body: JSON.stringify({ name, question })
+            });
+
+            if (!response.ok) {
+                throw new Error(await response.text());
+            }
+
+            questionForm.reset();
+
+            showQuestionStatus(
+                "Your question has been sent! The team will review it.",
+                "success"
+            );
+
+        } catch (error) {
+            console.error(error);
+            showQuestionStatus(
+                "We couldn't send your question. Please try again.",
+                "error"
+            );
+
+        } finally {
+            questionSubmit.disabled = false;
+            questionSubmit.textContent = "Submit question";
+        }
+    });
+
+    loadQuestions();
+
 })();

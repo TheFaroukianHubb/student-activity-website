@@ -27,6 +27,7 @@
         <a href="#memory-wall">Memory Wall</a>
         <a href="#shop">Merch</a>
         <a href="#suggestions">Suggestions</a>
+        <a href="#faq">Q&A</a>
     </nav>
 
     <a class="nav-cta" href="#shop">Get your merch</a>
@@ -81,6 +82,54 @@
 				</div>
 			</div>
 		</section>
+
+    
+<!-- QUESTIONS & ANSWERS -->
+<section class="faq-section section-pad" id="faq">
+
+    <div class="faq-heading">
+        <p class="section-eyebrow">GOOD TO KNOW</p>
+        <h2>Questions & Answers</h2>
+        <p>
+            Have a question for the student activity team?
+            Send it our way. Once answered and published,
+            it will appear here for everyone.
+        </p>
+    </div>
+
+    <form class="faq-submit-form" id="question-form">
+        <label for="question-name">Your name (optional)</label>
+        <input
+            type="text"
+            id="question-name"
+            maxlength="40"
+            placeholder="Your name"
+        >
+
+        <label for="question-text">Your question</label>
+        <textarea
+            id="question-text"
+            rows="4"
+            maxlength="1000"
+            placeholder="What would you like to ask us?"
+            required
+        ></textarea>
+
+        <button class="button button-dark" type="submit" id="question-submit">
+            Submit question
+        </button>
+
+        <p id="question-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="faq-public-area">
+        <h3>Questions from the community</h3>
+        <div class="faq-list" id="faq-public-list">
+            <p class="faq-empty">Loading questions...</p>
+        </div>
+    </div>
+
+</section>
 
 		
 <section id="suggestions" class="suggestions-section">

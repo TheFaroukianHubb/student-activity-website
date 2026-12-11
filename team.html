@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Hub | The Faroukian Hub</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #F7F5EF;
+            color: #172747;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #101B32;
+            color: white;
+            padding: 25px 7%;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            color: #F3DF8A;
+            margin-bottom: 0;
+        }
+
+        main {
+            width: min(1000px, 90%);
+            margin: 45px auto;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #ddd8cc;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 28px;
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        input, textarea {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0 18px;
+            border: 1px solid #ccc6b8;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            background: #172747;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        button:hover {
+            opacity: .88;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .secondary {
+            background: #E8E2D2;
+            color: #172747;
+        }
+
+        .approve {
+            background: #28734B;
+        }
+
+        .reject {
+            background: #A23C3C;
+        }
+
+        .item {
+            border: 1px solid #ddd8cc;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 17px 0;
+            background: #FCFBF8;
+        }
+
+        .item small {
+            color: #777;
+        }
+
+        .status {
+            font-size: .85rem;
+            font-weight: 700;
+            color: #65799E;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #login-status, #hub-status {
+            line-height: 1.6;
+        }
+
+        #logout {
+            float: right;
+        }
+
+        @media(max-width: 600px) {
+            main {
+                width: 92%;
+                margin: 25px auto;
+            }
+
+            .panel {
+                padding: 19px;
+            }
+
+            #logout {
+                float: none;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>The Faroukian Hub</h1>
+    <p>Private Committee Team Hub</p>
+</header>
+
+<main>
+
+    <section class="panel" id="login-panel">
+        <h2>Team login</h2>
+        <p>This area is only for authorized committee members.</p>
+
+        <form id="login-form">
+            <label for="email">Email address</label>
+            <input id="email" type="email" required>
+
+            <label for="password">Password</label>
+            <input id="password" type="password" required>
+
+            <button type="submit" id="login-button">Sign in</button>
+        </form>
+
+        <p id="login-status" role="status"></p>
+    </section>
+
+
+    <section id="team-dashboard" class="hidden">
+
+        <section class="panel">
+            <button id="logout" class="secondary">Log out</button>
+            <h2>Welcome to the Team Hub</h2>
+            <p>Review submissions and manage what appears on the public website.</p>
+            <p id="hub-status" role="status"></p>
+        </section>
+
+
+        <section class="panel">
+            <h2>Incoming questions</h2>
+            <p>Write an answer, save a draft, or publish it.</p>
+            <div id="questions-queue">Loading questions...</div>
+        </section>
+
+
+        <section class="panel">
+            <h2>Memory Wall submissions</h2>
+            <p>Approve memories to make them visible on the public wall.</p>
+            <div id="memories-queue">Loading memories...</div>
+        </section>
+
+    </section>
+
+</main>
+
+
+<script>
+(() => {
+    const SUPABASE_URL = "https://xidcxchkwurgnynjundh.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_psm7-hpl1NhYH-ICIPLsDg_3sYGrh0v";
+
+    const client = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const loginPanel = document.querySelector("#login-panel");
+    const dashboard = document.querySelector("#team-dashboard");
+    const loginForm = document.querySelector("#login-form");
+    const loginStatus = document.querySelector("#login-status");
+    const hubStatus = document.querySelector("#hub-status");
+    const questionsQueue = document.querySelector("#questions-queue");
+    const memoriesQueue = document.querySelector("#memories-queue");
+
+    function setStatus(message) {
+        hubStatus.textContent = message;
+    }
+
+    function showLogin() {
+        loginPanel.classList.remove("hidden");
+        dashboard.classList.add("hidden");
+    }
+
+    function showDashboard() {
+        loginPanel.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+    }
+
+    async function checkTeamAccess() {
+        const { data: { session } } = await client.auth.getSession();
+
+        if (!session) {
+            showLogin();
+            return;
+        }
+
+        const { data: member, error } = await client
+            .from("team_members")
+            .select("user_id")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
+
+        if (error || !member) {
+            await client.auth.signOut();
+            loginStatus.textContent =
+                "This account is not authorized to access the Team Hub.";
+            showLogin();
+            return;
+        }
+
+        showDashboard();
+        await loadEverything();
+    }
+
+    loginForm.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const email = document.querySelector("#email").value.trim();
+        const password = document.querySelector("#password").value;
+
+        const button = document.querySelector("#login-button");
+        button.disabled = true;
+        loginStatus.textContent = "Signing in...";
+
+        const { error } = await client.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        button.disabled = false;
+
+        if (error) {
+            loginStatus.textContent =
+                "Login failed. Check your email and password.";
+            return;
+        }
+
+        await checkTeamAccess();
+    });
+
+    document.querySelector("#logout").addEventListener("click", async () => {
+        await client.auth.signOut();
+        showLogin();
+        loginStatus.textContent = "You have signed out.";
+    });
+
+
+    // ======================================
+    // QUESTIONS
+    // ======================================
+
+    async function loadQuestions() {
+        questionsQueue.textContent = "Loading questions...";
+
+        const { data, error } = await client
+            .from("questions")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            questionsQueue.textContent = "Could not load questions.";
+            return;
+        }
+
+        questionsQueue.replaceChildren();
+
+        if (!data.length) {
+            questionsQueue.textContent = "No questions have been submitted yet.";
+            return;
+        }
+
+        data.forEach(item => {
+            const card = document.createElement("article");
+            card.className = "item";
+
+            const question = document.createElement("h3");
+            question.textContent = item.question;
+
+            const author = document.createElement("p");
+            author.textContent = `From: ${item.name || "Anonymous"}`;
+
+            const status = document.createElement("p");
+            status.className = "status";
+            status.textContent = `Status: ${item.status}`;
+
+            const answer = document.createElement("textarea");
+            answer.placeholder = "Write the team's answer here...";
+            answer.value = item.answer || "";
+
+            const saveButton = document.createElement("button");
+            saveButton.textContent = "Save draft";
+
+            const publishButton = document.createElement("button");
+            publishButton.textContent = "Publish answer";
+            publishButton.className = "approve";
+
+            const rejectButton = document.createElement("button");
+            rejectButton.textContent = "Reject";
+            rejectButton.className = "reject";
+
+            saveButton.addEventListener("click", () =>
+                updateQuestion(item.id, answer.value, "draft", saveButton)
+            );
+
+            publishButton.addEventListener("click", () => {
+                if (!answer.value.trim()) {
+                    setStatus("Write an answer before publishing.");
+                    return;
+                }
+
+                updateQuestion(item.id, answer.value, "published", publishButton);
+            });
+
+            rejectButton.addEventListener("click", () =>
+                updateQuestion(item.id, answer.value, "rejected", rejectButton)
+            );
+
+            card.append(
+                question,
+                author,
+                status,
+                answer,
+                saveButton,
+                publishButton,
+                rejectButton
+            );
+
+            questionsQueue.appendChild(card);
+        });
+    }
+
+    async function updateQuestion(id, answer, status, button) {
+        button.disabled = true;
+        setStatus("Saving...");
+
+        const { error } = await client
+            .from("questions")
+            .update({
+                answer: answer,
+                status: status
+            })
+            .eq("id", id);
+
+        button.disabled = false;
+
+        if (error) {
+            setStatus("Couldn't update the question. Please try again.");
+            console.error(error);
+            return;
+        }
+
+        setStatus("Question updated successfully.");
+        await loadEverything();
+    }
+
+
+    // ======================================
+    // MEMORY WALL
+    // ======================================
+
+    async function loadMemories() {
+        memoriesQueue.textContent = "Loading memories...";
+
+        const { data, error } = await client
+            .from("memory_messages")
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            memoriesQueue.textContent = "Could not load memories.";
+            return;
+        }
+
+        memoriesQueue.replaceChildren();
+
+        if (!data.length) {
+            memoriesQueue.textContent = "No memories have been submitted yet.";
+            return;
+        }
+
+        data.forEach(item => {
+            const card = document.createElement("article");
+            card.className = "item";
+
+            const message = document.createElement("p");
+            message.textContent = item.message;
+
+            const author = document.createElement("p");
+            author.textContent = `From: ${item.name || "Anonymous"}`;
+
+            const status = document.createElement("p");
+            status.className = "status";
+            status.textContent = `Status: ${item.status}`;
+
+            const approveButton = document.createElement("button");
+            approveButton.textContent = "Approve";
+            approveButton.className = "approve";
+
+            const rejectButton = document.createElement("button");
+            rejectButton.textContent = "Reject";
+            rejectButton.className = "reject";
+
+            approveButton.addEventListener("click", () =>
+                updateMemory(item.id, "approved", approveButton)
+            );
+
+            rejectButton.addEventListener("click", () =>
+                updateMemory(item.id, "rejected", rejectButton)
+            );
+
+            card.append(
+                message,
+                author,
+                status,
+                approveButton,
+                rejectButton
+            );
+
+            memoriesQueue.appendChild(card);
+        });
+    }
+
+    async function updateMemory(id, status, button) {
+        button.disabled = true;
+        setStatus("Saving...");
+
+        const { error } = await client
+            .from("memory_messages")
+            .update({ status })
+            .eq("id", id);
+
+        button.disabled = false;
+
+        if (error) {
+            setStatus("Couldn't update this memory.");
+            console.error(error);
+            return;
+        }
+
+        setStatus("Memory updated successfully.");
+        await loadEverything();
+    }
+
+
+    async function loadEverything() {
+        await Promise.all([
+            loadQuestions(),
+            loadMemories()
+        ]);
+    }
+
+    checkTeamAccess();
+
+})();
+</script>
+
+</body>
+</html>
